@@ -1,0 +1,56 @@
+local Functions = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/Utilities/main/Functions.lua"))()
+local CustomShop = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/Utilities/main/Doors/Custom%20Shop%20Items/Source.lua"))()
+
+-- Tải vật phẩm
+local exampleTool = LoadCustomInstance("rbxassetid://12093585726")
+
+-- Chức năng quan trọng: Tắt va chạm (Anti-collision)
+-- Điều này giúp bạn không bị kẹt khi chui lỗ
+for _, part in pairs(exampleTool:GetDescendants()) do
+    if part:IsA("BasePart") then
+        part.CanCollide = false
+        part.Massless = true -- Giúp vật phẩm không làm nặng nhân vật
+    end
+end
+
+-- Tạo Custom Shop
+if game.Players.LocalPlayer.PlayerGui.MainUI.ItemShop.Visible then
+    CustomShop.CreateItem(exampleTool, {
+        Title = "Guiding Candle",
+        Desc = "Vật phẩm này sẽ không làm bạn bị kẹt khi chui!",
+        Image = "rbxassetid://11814167913",
+        Price = 125,
+        Stack = 1,
+    })
+else
+    exampleTool.Parent = game.Players.LocalPlayer.Backpack
+end
+
+exampleTool.TextureId = "rbxassetid://11814167913"
+
+-- Xử lý Animation
+local animation = Instance.new("Animation")
+animation.Name = "idle"
+animation.AnimationId = "rbxassetid://10479585177"
+local idle
+
+exampleTool.Equipped:Connect(function()
+    local humanoid = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        idle = humanoid:LoadAnimation(animation)
+        idle:Play()
+    end
+end)
+
+exampleTool.Unequipped:Connect(function()
+    if idle then
+        idle:Stop()
+    end
+end)
+
+-- Chỉnh sửa ánh sáng cho Candle
+local fireMain = exampleTool.Handle:WaitForChild("Fire Main")
+if fireMain and fireMain:FindFirstChild("PointLight") then
+    fireMain.PointLight.Brightness = 19
+    fireMain.PointLight.Range = 18
+end
